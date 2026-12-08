@@ -1,11 +1,29 @@
 #pragma once
 
+#include <cstdint>
 namespace dsp {
+class Noise {
+private:
+  uint32_t state_; // must be non-zero
+
+public:
+  explicit Noise(uint32_t state) : state_(state) {}
+
+  float nextSample() {
+    // xorshift32, period is long
+    state_ ^= state_ << 13;
+    state_ ^= state_ >> 17;
+    state_ ^= state_ << 5;
+
+    return (int32_t)state_ * (1.0f / (float)INT32_MAX);
+  }
+};
+
 class SawtoothOscillator {
 private:
   float phase_ = 0.0f, fs_, inc_;
 
-  // smooths jump from 1 to -1 over 2 samples
+  // smooths jump from 1 to -1 over 2 samples, Polynomial Band-Limited Step
   static float polyBlep(float t, float dt) {
     if (t < dt) { // right after phase reset to 0
       t /= dt;
