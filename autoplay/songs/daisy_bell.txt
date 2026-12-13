@@ -1,0 +1,61 @@
+# Daisy Bell (chorus), Harry Dacre, 1892. Transcription from
+# http://trillian.mit.edu/~jc/music/abc/Vintage/DaisyBell_G.abc
+transpose -12
+tempo 150
+d'eI    D5 3
+zi      B4 3
+d'eI    G4 3
+zi      D4 3
+g'Iv    E4 1
+mi      F#4 1
+jO@     G4 1
+'an     E4 2
+s3      G4 1
+d'u:    D4 4
+# the transcription's bar is a beat short here
+rest 2
+'aIm    A4 3
+h'A:f   D5 3
+kr'eI   B4 3
+zi      G4 3
+'O:l    E4 1
+fO@     F#4 1
+D@      G4 1
+l'Vv    A4 2
+@v      B4 1
+j'u:    A4 4
+rest 1
+It      B4 1
+w'oUnt  C5 1
+bi      B4 1
+@       A4 1
+st'aIl  D5 2
+IS      B4 1
+m'a     A4 1
+rIdZ    G4 3
+rest 1
+'aI     A4 1
+k'A:nt  B4 2
+@       G4 1
+f'O@d   E4 2
+@       G4 1
+k'a     E4 1
+rIdZ    D4 3
+rest 1
+bVt     D4 1
+j'u:l   G4 2
+l'Uk    B4 1
+sw'i:t  A4 1
+rest 2
+'On     G4 2
+D@      B4 1
+s'i:t   A4 1
+rest 1
+@v      B4 0.5
+@       C5 0.5
+b'aI    D5 1
+sI      B4 1
+k@l     G4 1
+b'Ilt   A4 2
+f'O@    D4 1
+t'u:    G4 4

@@ -1,0 +1,5 @@
+host/render
+model.pt
+model_female.pt
+host/render_female
+**/*/__pycache__/
