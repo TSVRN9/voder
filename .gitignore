@@ -6,3 +6,7 @@
 compile_commands.json
 *.wav
 native/host
+
+site/node_modules/
+site/dist/
+enclosure/out/

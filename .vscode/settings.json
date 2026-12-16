@@ -1,5 +1,6 @@
 {
   "clangd.arguments": [
     "--query-driver=/home/*/.platformio/packages/toolchain-gccarmnoneeabi/bin/arm-none-eabi-*"
-  ]
+  ],
+  "python.defaultInterpreterPath": "/home/tavern/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13"
 }

@@ -18,6 +18,7 @@ float Voder::nextSample() {
     rawOut += bands_[i].process(rawIn) * gain_[i];
     gain_[i] -= (gain_[i] - targetGain_[i]) * 0.003f; // some constant
   }
+  voicing_ -= (voicing_ - targetVoicing_) * 0.01f; // ~3 ms, avoids clicks
 
   return (rawOut / numBands) * outputGain;
 }

@@ -22,6 +22,8 @@ public:
   float nextSample();
   void fill(float *s, int n);
   void setGain(int i, float gain);
+  void setPitch(float hz) { sawtooth_.setFrequency(hz); }
+  void setVoicing(float v) { targetVoicing_ = v; } // 1 = buzz, 0 = hiss
 
 private:
   dsp::Biquad makeFormant(float f1, float f2);
@@ -31,6 +33,6 @@ private:
   float fs_;
   float gain_[numBands];
   float targetGain_[numBands];
-  float voicing_ = 1.0f;
+  float voicing_ = 1.0f, targetVoicing_ = 1.0f;
 };
 } // namespace voder

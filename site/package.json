@@ -1,0 +1,21 @@
+{
+  "name": "voder-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/jost": "^5.3.1",
+    "cmu-pronouncing-dictionary": "^3.0.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.60.2",
+    "vite": "^8.4.2"
+  },
+  "packageManager": "pnpm@12.3.4"
+}

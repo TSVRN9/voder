@@ -1,6 +1,6 @@
 #pragma once
 // The Voder with pitch and voiced/hiss exposed, plus playback of stored tracks.
-// Same signal chain as ../../include/voder.h, which has no setters for those.
+// Same signal chain as ../../include/voder.h.
 #include "dsp.h"
 #include <cmath>
 #include <cstdint>
