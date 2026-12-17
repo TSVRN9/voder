@@ -71,14 +71,14 @@ Our implementation consists of 10 spectrum keys, a wrist bar, and a pedal for co
     "#6c7ae0",
     "#a866d9",
   ).map(c => rgb(c))
-  let chord(mask) = cetz.canvas(length: 0.9cm, {
+  let chord(mask) = cetz.canvas(length: 1.14cm, {
     import cetz.draw: *
     for i in range(10) {
       let x = i * 0.19 + if i > 4 { 0.2 } else { 0 }
       // finger heights, thumbs lowest
       let y = (0.04, 0.1, 0.14, 0.08, -0.14, -0.14, 0.08, 0.14, 0.1, 0.04).at(i)
       let on = mask.bit-and(1.bit-lshift(i)) != 0
-      rect((x, y), (x + 0.15, y + 0.45), radius: 0.07, stroke: 0.5pt + luma(120), fill: if on { colors.at(i) } else {
+      rect((x, y), (x + 0.15, y + 0.57), radius: 0.07, stroke: 0.5pt + luma(120), fill: if on { colors.at(i) } else {
         white
       })
     }
@@ -88,14 +88,15 @@ Our implementation consists of 10 spectrum keys, a wrist bar, and a pedal for co
   })
   grid(
     columns: 3,
-    column-gutter: 0.1in,
+    column-gutter: 0.22in,
     ..words.map(((word, ..steps)) => block(
       stroke: (top: 1pt + luma(150)),
       inset: (top: 3pt),
       {
         align(left, strong(word))
+        v(-0.8em)
         grid(
-          columns: 2, column-gutter: 0.06in, row-gutter: 4pt, align: center,
+          columns: 2, column-gutter: 0.14in, row-gutter: 4pt, align: center,
           ..steps.map(((name, _)) => text(10pt, name)),
           ..steps.map(((_, mask)) => chord(mask)),
         )
@@ -118,16 +119,16 @@ Colors indicate which keys to press, while black bars indicate usage of the wris
     diagram(
       node-stroke: 0.6pt,
       node-shape: rect,
-      node-inset: 5pt,
-      spacing: (5mm, 6mm),
+      node-inset: 3.5pt,
+      spacing: (5mm, 8mm),
       node((0, 0), align(center)[Buzz: sawtooth\ 75--300 Hz\ (pitch pedal)], name: <buzz>, ..box-in(buzz)),
       node((1, 0), align(center)[Hiss: xorshift32\ noise], name: <hiss>, ..box-in(hiss)),
       node((0.5, 1.2), align(center)[Voicing mix (wrist bar $v$)\ $x = v b + (1 - v) h$], name: <mix>),
       node((0.5, 2.1), [10 band-pass biquads, 50 Hz--7.5 kHz], name: <bank>),
       node((0.5, 3), [Gain per band (10 keys), sum], name: <sum>, ..box-in(keys)),
       node((0.5, 3.9), [PWM, \~ 9-bit audio at 32 kHz], name: <pwm>),
-      edge(<buzz>, <mix>, "-|>", text(buzz)[sample $b$], label-side: right, stroke: 0.8pt + buzz),
-      edge(<hiss>, <mix>, "-|>", text(hiss)[sample $h$], label-side: left, stroke: 0.8pt + hiss),
+      edge(<buzz>, <mix>, "-|>", text(buzz)[sample $b$], label-side: center, stroke: 0.8pt + buzz),
+      edge(<hiss>, <mix>, "-|>", text(hiss)[sample $h$], label-side: center, stroke: 0.8pt + hiss),
       edge(<mix>, <bank>, "-|>", $x$),
       edge(<bank>, <sum>, "-|>"),
       edge(<sum>, <pwm>, "-|>"),
@@ -152,7 +153,7 @@ Colors indicate which keys to press, while black bars indicate usage of the wris
 ]
 
 
-= The Demo Son
+= The Demo Song
 
 #figure({
   let song = json("assets/demo.json")
