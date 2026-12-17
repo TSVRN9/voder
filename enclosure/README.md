@@ -1,20 +1,22 @@
 # Voder housing
 
-A laser-cut console with printed keys and a wrist bar, plus a separate foot pedal for pitch. Everything is generated from OpenSCAD and driven by `params.scad`. Measure your sheet thickness and buttons, set them there, then:
+A laser-cut cardboard console with printed keys and a wrist bar, plus a separate foot pedal for pitch. Everything is generated from OpenSCAD and driven by `params.scad`. Measure your cardboard and buttons, set them there, then:
 
 ```sh
 make          # out/*.svg for the laser, out/*.stl for the printer
 make check    # fails if any parts collide (keys pressed, pedal at both stops)
 make views    # out/view_*.png
+make sheets   # out/sheet*.svg: every cardboard panel packed onto laser-bed sheets, 0.01 mm cut lines
 make plates   # out/plates.3mf: every printed part and copy, packed onto 2 PrusaSlicer beds
-make guide    # out/guide.pdf: build guide with how each mechanism works
+make guide    # out/guide.pdf: how each mechanism works
+make instructions  # out/instructions.pdf: picture-book assembly, every part, screw and wire
 ```
 
 `params.scad` also has `assert`s that fail the build if a change breaks something: a key that bottoms out before it clicks, an overstressed flexure, or a panel bigger than the bed (`laser_bed`, `print_bed`). Open `assembly.scad` in OpenSCAD to see the click weights it calculates for your settings.
 
 ## Parts
 
-**Laser, 3 mm (1/8") birch plywood** (`mat`, measure it): `base`, `cheek` ×2, `deck`, `lip`, `rail`, `pedal_base`. Panels are already grown by `kerf / 2`, so tabs fit their slots snugly.
+**Laser, single-wall corrugated cardboard, ~4 mm** (`mat`, measure it): `base`, `cheek` ×2, `deck`, `lip`, `rail`, `pedal_base` ×2 (glued together, flutes crossed). Panels are already grown by `kerf / 2`, so tabs fit their slots snugly. Put every sheet in with its flutes running left–right: `make sheets` turns each panel so its flutes run the stiff way (across the base and deck, up–down in the walls, crossed between the pedal base layers). Use low power with air assist, and stay with the laser: cardboard catches fire.
 
 **Print, PETG, 0.2 mm layers.** Every STL is exported in its print orientation.
 
@@ -29,13 +31,14 @@ make guide    # out/guide.pdf: build guide with how each mechanism works
 
 **Hardware**
 - 11 × 6×6 tactile buttons (10 keys + wrist bar). Set `btn_h` to their height.
-- 3 mm steel rod, cut to 228 mm: silver steel, drill rod or stainless. Not filament or aluminium, which would bend.
+- 3 mm steel rod, cut to `rod_len` (231 mm): silver steel, drill rod or stainless. Not filament or aluminium, which would bend. Two M3 washers glued over the rod holes outside the cheeks, since cardboard alone wears oval.
 - 10 kΩ linear (B) pot with a 6 mm D-shaft and an M7 bushing (`pot_shaft`, `pot_bush`)
-- M4×25 bolt, M4 nyloc nut, 2 washers
-- 12 × M3 bolts, 12 × M3 nuts and 12 washers (wide fender washers on cardboard). The bolts go up through the base into nuts held in the prints, so there are no threads in plastic. Console: M3×12. Pedal: 8 mm longer than its base board is thick.
+- M4×25 bolt, M4 nyloc nut, 1 washer
+- 12 M3 nuts and 16 M3 fender washers (one under every bolt head on cardboard). The bolts go up through the cardboard into nuts held in the prints, so there are no threads in plastic. Console: 8 × M3×14 (`m3_len`). Pedal: 4 × M3×18.
 - panel-mount 3.5 mm jack (6 mm hole)
-- M3 standoffs for your boards, 4 rubber feet for the pedal, at least 5 mm tall so it stands on them and not on the bolt heads
-- 3-core cable (~1.5 m), a 3-pin Dupont plug, 3 zip ties, wood glue
+- 4 M3×10 standoffs, 4 M3×10 and 4 M3×6 screws for the perfboard; 6 rubber feet for the pedal, at least 5 mm tall so it stands on them and not on the bolt heads
+- Arduino Nano 33 BLE in female headers on a 5×7 cm perfboard, with the output filter: 1 kΩ, 10 kΩ, 47 kΩ, 1.5 kΩ, 10 nF, 1 nF, 10 µF
+- 3-core cable (~1.5 m), a 3-pin Dupont plug and header, 3 zip ties, PVA or hot glue
 
 ## Wiring
 
@@ -45,19 +48,16 @@ On a 4-leg 6×6 button, diagonal legs are always the switch. A 2-leg button is j
 |---|---|---|
 | keys 0–9, left pinky → right pinky (band 0 = 50 Hz … band 9 = 7.5 kHz) | D2–D11 | GND |
 | wrist bar (pressed = hiss) | D12 | GND |
-| pedal pot wiper | A0 | pot ends to 3V3 and GND |
-| DAC output | | 3.5 mm jack |
+| pedal pot wiper | A1 | pot ends to 3V3 and GND |
+| audio (PWM) | D13 | 1 kΩ, 10 nF to GND, 10 kΩ, 1 nF to GND, 10 µF, 47 kΩ / 1.5 kΩ divider, to the jack tip and ring |
+
+The filter values are the ones `native/main.cpp` simulates. A0 is the demo button in `src/main.cpp`, so the pot is on A1, and the firmware doesn't read the pot yet.
 
 Wires run through the channel under each row of button seats and out the ends.
 
 ## Assembly
 
-1. Glue the base, cheeks, lip and rail: tabs go into slots. Don't glue the deck; it lifts off.
-2. Seat the buttons and solder their wires. Drop M3 nuts into the hex wells on top of the switch beds and centre block. Slide two nuts into the slots in the front of the wrist bar's post. Then bolt all of them down from under the base with M3×12s, a washer under each head.
-3. Push the rod through one cheek. Thread the left keys onto it pinky → thumb, then the centre block, then the right keys thumb → pinky, with every boss facing right. Then push it out through the other cheek. A dab of glue outside each cheek holds the rod.
-4. Mount the Nano and DAC on standoffs on the hole grid, with the USB port facing the open back. Put the jack in the rail.
-5. **Pedal:** slide M3 nuts into the slots in the ends of both cheeks and bolt the cheeks to the pedal base from underneath. Slide the treadle's side axle into the right cheek, then put the M4 bolt and a washer through the left cheek into the nyloc nut dropped into the treadle. Tighten it until the pedal stays wherever you leave it. Push the pot's bushing through the right cheek's thin outer wall, with its nut in the slot and its shaft in the treadle's socket. Before tightening the nut, turn the pot's body so the pedal's swing sits mid-range on the pot. Zip-tie the cable through the two pairs of slots next to the pot on the pedal base and the pair in the rail.
-6. **Calibrate the pedal:** run `PLATFORMIO_BUILD_FLAGS=-DPEDAL_CAL pio run` and watch the serial monitor while you rock the pedal stop to stop. Put the two readings into `pedalLow` / `pedalHigh` in `src/main.cpp`. Swap them if pitch goes the wrong way.
+`make instructions` writes the step-by-step picture book: parts, the hardware at 1:1, then eleven steps from gluing the shell to wiring the pedal, with the button and Nano wiring drawn out. In short: glue the shell (the deck stays loose); seat and wire the buttons in the prints; bolt the prints down; thread the keys onto the rod; mount the perfboard and jack; drop the deck on; then glue the two pedal base layers, bolt on the pedal cheeks, fit the treadle and its M4 friction bolt, and the pot. Before tightening the pot nut, turn the pot's body so the pedal's swing sits mid-range on the pot.
 
 ## Tuning
 

@@ -11,7 +11,7 @@ module beds() for (b = [0, 1]) translate([bank_x[b], 0, 0]) switch_bed();
 module wrist() translate([bank_x[0], wrist_y, 0]) wrist_bar();
 module treadle_at(a) translate([0, hinge_at, axis_h]) rotate([a, 0, 0]) treadle();
 module pedal_cheeks() { pedal_cheek_left(); pedal_cheek_right(); }
-module pedal_base() translate([0, 0, -mat]) linear_extrude(mat) pedal_base_2d();
+module pedal_base() translate([0, 0, -pb_t]) linear_extrude(pb_t) pedal_base_2d();
 
 if (pair == 0) intersection() { keys(0); beds(); }
 if (pair == 1) intersection() { keys(press); beds(); }

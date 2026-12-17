@@ -2,10 +2,6 @@
 # Renders come from the scad files and numbers from their echoes, so the guide
 # follows params.scad.
 import os
-import re
-import subprocess
-import sys
-from concurrent.futures import ThreadPoolExecutor
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import landscape, letter
@@ -15,9 +11,9 @@ from reportlab.lib.utils import ImageReader
 from reportlab.platypus import (Image, PageBreak, Paragraph, SimpleDocTemplate,
                                 Spacer, Table, TableStyle)
 
+from shots import render_all, scad_values
+
 OUT = "out/guide"
-SCAD = ["openscad", "--hardwarnings", "--render", "--colorscheme=Tomorrow"]
-FIT = ["--autocenter", "--viewall"]
 os.makedirs(OUT, exist_ok=True)
 
 # cut views of the nut pockets
@@ -49,47 +45,16 @@ SHOTS = {
     "pedal_left": ("assembly.scad", LEFT, (1200, 900), {"show": PED}),
     "pedal_right": ("assembly.scad", RIGHT, (1200, 900), {"show": PED}),
     "nuts": (NUTS, "60,0,300", (800, 700), {}),
-    **{f"step{n}": ("assembly.scad", FRONT, (1500, 1000), {"step": n, "show": CON})
-       for n in (1, 2, 3, 4)},
-    **{f"step{n}": ("assembly.scad", RIGHT if n == 7 else LEFT, (1500, 1000),
-                    {"step": n, "show": PED}) for n in (5, 6, 7)},
     **{p: ("export.scad", "55,0,25", (700, 500), {"part": f'"{p}"'}) for p in PRINTS},
     **{p: ("export.scad", "0,0,0", (900, 600), {"part": f'"{p}"', "--projection": "o"})
        for p in LASER},
 }
 
 
-def render(name):
-    file, cam, (w, h), defs = SHOTS[name]
-    args = SCAD + [f"--imgsize={w},{h}"]
-    if cam.count(",") == 6:
-        args += [f"--camera={cam}"]
-    else:
-        args += FIT + [f"--camera=0,0,0,{cam},0"]
-    for k, v in defs.items():
-        args += [f"{k}={v}"] if k.startswith("--") else ["-D", f"{k}={v}"]
-    path = f"{OUT}/{name}.png"
-    r = subprocess.run(args + ["-o", path, file], capture_output=True, text=True)
-    if r.returncode:
-        sys.exit(f"{name}: {r.stderr}")
-    return path
-
-
-def scad_values(*names):
-    """Values from params.scad, so the text quotes the real dimensions."""
-    code = "include <../../params.scad>\n" + "".join(f'echo(str("{n}=", {n}));\n' for n in names)
-    open(f"{OUT}/values.scad", "w").write(code)
-    subprocess.run(["openscad", "-o", f"{OUT}/values.echo", "--export-format", "echo",
-                    f"{OUT}/values.scad"], check=True, capture_output=True)
-    found = dict(re.findall(r'ECHO: "(.+?)=(.*)"', open(f"{OUT}/values.echo").read()))
-    return {n: float(found[n]) for n in names}
-
-
-with ThreadPoolExecutor(os.cpu_count()) as pool:
-    img = dict(zip(SHOTS, pool.map(render, SHOTS)))
-v = scad_values("mat", "W", "D", "key_click", "nub_travel", "key_tip_click_g", "wb_click_g",
+img = render_all(OUT, SHOTS)
+v = scad_values(OUT, "rod_len", "mat", "W", "D", "key_click", "nub_travel", "key_tip_click_g", "wb_click_g",
                 "wb_gap", "wb_t", "wb_stop", "heel_down", "toe_down", "rod", "flex_t",
-                "key_angle", "deck_under(D)", "pot_slot", "rod_pull", "rod_stress")
+                "key_angle", "deck_under(D)", "pot_slot", "rod_pull", "rod_stress", "m3_len", "pb_t")
 console_w = round(v["W"] + 2 * v["mat"])
 console_d = round(v["D"])
 swing = round(v["heel_down"] + v["toe_down"])
@@ -148,63 +113,62 @@ def grid(names, cols, cell_w, labels):
     return t
 
 
-def step(n, title, lines, check):
-    text = ([Paragraph(f"Step {n}: {title}", H2)] + bullets(lines) +
-            [Spacer(1, 6), Paragraph(f"<b>Check:</b> {check}", P)])
-    t = Table([[pic(f"step{n}", FULL_W * 0.6, BODY_H - 20), text]],
-              colWidths=[FULL_W * 0.62, FULL_W * 0.38])
-    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
-    return [t, PageBreak()]
-
-
 story = [
     Paragraph("Voder housing: build guide", H1),
     pic("hero", FULL_W, 4.4 * inch),
     Paragraph(f"A {console_w} × {console_d} mm console with ten finger keys and a wrist bar, "
-              f"plus a foot pedal for pitch. The shell is laser-cut plywood; every moving part "
-              f"is printed.", P),
+              f"plus a foot pedal for pitch. The shell is laser-cut corrugated cardboard; every "
+              f"moving part is printed.", P),
     Paragraph("Contents: materials and tools · parts · how each mechanism works (keys, switch "
-              "beds, wrist bar, pedal, shell and fasteners) · assembly in 7 steps · tuning.", P),
+              "beds, wrist bar, pedal, shell and fasteners) · tuning. The step-by-step build is "
+              "in instructions.pdf.", P),
     PageBreak(),
 
     # ---------------- materials
     Paragraph("Materials and tools", H2),
     table([["", "use", "notes"],
-           ["Sheet", f"{v['mat']:g} mm (1/8\") birch plywood",
-            "Measure the sheet and set mat in params.scad: 1/8\" stock is really 3.0–3.2 mm. "
-            "Birch ply holds tabs and bolt clamping far better than MDF. 3 mm cast acrylic also "
-            "works. About two laser-bed-sized sheets cover every panel."],
+           ["Sheet", f"{v['mat']:g} mm single-wall corrugated cardboard",
+            "Flat, unprinted box board, not crushed or creased. Measure it and set mat in "
+            "params.scad: single-wall is 3–4.5 mm. make sheets lays the panels out on three "
+            "laser-bed-sized sheets, each turned so its flutes run the stiff way when every "
+            "sheet goes in with its flutes left–right."],
            ["Filament", "PETG",
             "PLA is too brittle for the key arms and wrist bar leaves, which flex every press. "
             "0.2 mm layers, 3–4 walls, 25–30% infill."],
-           ["Glue", "wood glue (PVA)", "for the tab-and-slot shell; masking tape to hold it "
-            "while it sets"],
+           ["Glue", "PVA (white glue) or hot glue", "for the tab-and-slot shell, the two pedal "
+            "base layers and the rod washers; masking tape to hold the shell while PVA sets"],
            ["Tools", "", "soldering iron, 2.5 mm hex key or screwdriver for the M3s, 7 mm "
             "spanner for the M4 nyloc, pliers or a rotary tool to cut the rod, tweezers for "
-            "nuts, sandpaper for tight tabs, multimeter (handy for the wiring)"]],
+            "nuts, multimeter (handy for the wiring)"]],
           [0.9 * inch, 2.2 * inch, FULL_W - 3.1 * inch]),
     Spacer(1, 10),
     Paragraph("Hardware", H3),
     table([["qty", "part", "note"],
            ["11", "6×6 tactile button", "10 keys + wrist bar; set btn_h to their height"],
-           ["1", f"{v['rod']:g} mm steel rod, {console_w} mm", "silver steel, drill rod or stainless; not filament or aluminium"],
+           ["1", f"{v['rod']:g} mm steel rod, {v['rod_len']:g} mm", "silver steel, drill rod or stainless; not filament or aluminium"],
            ["1", "10 kΩ linear (B) pot", "6 mm D-shaft, M7 bushing, with its nut"],
-           ["1 + 1 + 2", "M4×25 bolt, M4 nyloc nut, washers", "pedal friction hinge"],
-           ["12 + 12 + 12", "M3 bolt, M3 nut, washer", "console M3×12; pedal 8 mm longer than its board is thick"],
+           ["1 + 1 + 1", "M4×25 bolt, M4 nyloc nut, washer", "pedal friction hinge"],
+           ["8 + 4", f"M3×{v['m3_len']:g} and M3×{v['pb_t'] + 10:g} bolts", "console; pedal"],
+           ["12 + 16", "M3 nuts, M3 fender washers", "a wide washer under every bolt head on cardboard"],
+           ["2", "M3 washers", "glued over the rod holes outside the cheeks: cardboard alone wears oval"],
            ["1", "panel-mount 3.5 mm jack", "6 mm hole in the rear rail"],
-           ["4 + 4", "M3 standoffs, rubber feet", "boards on the grid; feet 5 mm+ tall, under the pedal"],
-           ["", "3-core cable ~1.5 m, 3-pin Dupont plug, 3 zip ties, hookup wire", ""]],
+           ["4 + 4 + 4", f"M3×10 standoffs, M3×{v['mat'] + 6:g} and M3×6 screws", "the perfboard on the grid"],
+           ["6", "rubber feet", "5 mm+ tall, under the pedal"],
+           ["", "Arduino Nano 33 BLE, 5×7 cm perfboard, female headers, the output filter "
+                "(see instructions.pdf), 3-core cable ~1.5 m, 3-pin Dupont plug and header, "
+                "3 zip ties, hookup wire", ""]],
           [0.8 * inch, 3.4 * inch, FULL_W - 4.2 * inch]),
     PageBreak(),
 
     # ---------------- parts
-    Paragraph(f"Laser-cut panels ({v['mat']:g} mm ply)", H2),
+    Paragraph(f"Laser-cut panels ({v['mat']:g} mm corrugated cardboard)", H2),
     grid(LASER, 3, FULL_W / 3, {"base": "base ×1", "cheek": "cheek ×2", "deck": "deck ×1",
                                  "lip": "front lip ×1", "rail": "rear rail ×1",
-                                 "pedal_base": "pedal base ×1"}),
+                                 "pedal_base": "pedal base ×2, glued"}),
     Paragraph("The SVGs in out/ are already grown by half the kerf, so tabs fit their slots "
               "snugly. Cut a cheek and the rail first and test a tab: if it's loose or tight, "
-              "adjust kerf in params.scad.", P),
+              "adjust kerf in params.scad. Use low power and air assist, and stay with the "
+              "laser: cardboard catches fire.", P),
     PageBreak(),
 
     Paragraph("Printed parts (PETG), shown in print orientation", H2),
@@ -263,8 +227,8 @@ story = [
            ["keys 0–9, left pinky → right pinky (band 0 = 50 Hz … band 9 = 7.5 kHz)",
             "D2–D11", "GND"],
            ["wrist bar (pressed = hiss)", "D12", "GND"],
-           ["pedal pot wiper", "A0", "pot ends to 3V3 and GND"],
-           ["DAC output", "", "3.5 mm jack"]],
+           ["pedal pot wiper", "A1", "pot ends to 3V3 and GND"],
+           ["audio (PWM)", "D13", "through the RC filter to the 3.5 mm jack"]],
           [FULL_W - 3.6 * inch, 1.2 * inch, 2.4 * inch]),
     Paragraph("A 4-leg 6×6 button has two pairs of legs that are always connected. Two legs "
               "diagonal from each other are always the switch, so solder to a diagonal pair. "
@@ -306,83 +270,30 @@ story = [
              "against the treadle's hub. Tighter means stiffer.",
              "Your weight goes into the bolt and the right-hand axle, never the pot. The pot's "
              "D-shaped shaft just sits in a matching socket in the axle and turns with it.",
-             f"{swing}° is only about a tenth of the pot's range. The firmware reads it at 12 "
-             "bits and you calibrate the two ends once (step 7), so it still spans the full "
-             "70–250 Hz."]), split=0.58),
+             f"{swing}° is only about a tenth of the pot's range, so the firmware has to "
+             "map the two stop readings onto the pitch range, not the pot's full sweep."]),
+         split=0.58),
     PageBreak(),
 
     Paragraph("How it works: the shell and fasteners", H2),
     side([pic("inside", FULL_W * 0.56, 4 * inch), Paragraph("Deck off, from the back", CAP)],
          bullets([
              "The base, both cheeks, the front lip and the rear rail glue together with tabs in "
-             "slots. The cheeks hang 5 mm below the base, so bolt heads underneath clear the "
-             "table.",
+             "slots, so the cardboard ends up a stiff box. The cheeks hang 5 mm below the base, "
+             "so bolt heads underneath clear the table.",
              "The deck isn't glued. Its tabs drop into notches on top of the cheeks, so it "
              "lifts off for access.",
              f"The back is open, with {v['deck_under(D)']:.0f} mm of headroom under the deck. "
-             "The Nano and DAC sit on standoffs on the hole grid, which is on a 0.4\" pitch so "
-             "perfboard holes line up with it. USB and the pedal cable leave through the notch "
+             "The Nano sits in headers on a perfboard, on standoffs on the hole grid, which is "
+             "on a 0.4\" pitch so perfboard holes line up with it. USB and the pedal cable leave through the notch "
              "in the rear rail.",
-             "No screw threads into plastic or wood. Every M3 bolt comes up through the wood "
-             "into a steel nut held in the print: dropped into a hex well, or slid into a "
-             "slot."])),
+             "No screw threads into plastic or cardboard. Every M3 bolt comes up through the "
+             "cardboard, a fender washer under its head, into a steel nut held in the print: "
+             "dropped into a hex well, or slid into a slot."])),
     pic("nuts", FULL_W * 0.3, 1.9 * inch),
     Paragraph("The centre block cut open: a nut well either side of the rod hole.", CAP),
     PageBreak(),
 ]
-
-# ---------------- assembly
-story += step(1, "glue the shell", [
-    "Dry-fit first: base, both cheeks, front lip and rear rail. Sand any tab that's too tight.",
-    "Glue all the joints and tape them square while the glue sets.",
-    "Leave the deck loose."],
-    "the shell sits flat on its cheek skirts without rocking.")
-story += step(2, "buttons, switch beds, wrist bar", [
-    "Push the buttons into their seats (5 per switch bed, 1 in the wrist bar's floor) and "
-    "solder a wire to two diagonal legs of each (both legs on a 2-leg button), in the channel underneath.",
-    "Drop M3 nuts into the hex wells on top of the switch beds and centre block. Slide two "
-    "into the slots in the front of the wrist bar's post.",
-    "Bolt the switch beds, centre block and wrist bar down from under the base with M3×12s and washers, "
-    "feeding the wires out to the back.",
-    "Wire the keys to D2–D11 and the wrist bar to D12, other legs to GND."],
-    "with a multimeter on continuity, each button clicks closed when pressed. Pressing the "
-    "wrist pad hard clicks its button; resting a hand on it doesn't.")
-story += step(3, "rod and keys", [
-    f"Cut the rod to {console_w} mm.",
-    "Push it through the left cheek. Thread the left keys on pinky → thumb, then through the "
-    "centre block, then the right keys thumb → pinky. Every boss faces right.",
-    "Push the rod out through the right cheek and put a dab of glue outside each cheek."],
-    "every key rests level on its button, clicks partway down, then lands on the ridge. A key "
-    "that won't click needs btn_h checked (see Tuning).")
-story += step(4, "electronics and deck", [
-    "Mount the Nano and DAC on M3 standoffs in the hole grid, with the USB port facing the "
-    "open back.",
-    "Fit the 3.5 mm jack in the rear rail and wire the DAC output to it.",
-    "Flash the firmware and test before closing up.",
-    "Drop the deck in: its tabs sit in the notches on top of the cheeks."],
-    "each key sounds its band through the jack, and the wrist bar turns the buzz into hiss.")
-story += step(5, "pedal cheeks", [
-    "Slide M3 nuts into the slots in the ends of both cheeks.",
-    "Bolt the cheeks to the pedal base from underneath, washers under the heads.",
-    "Stick the rubber feet under the base."],
-    "the cheeks are square to the base and their holes line up across.")
-story += step(6, "treadle and friction bolt", [
-    "Drop the M4 nyloc nut into its slot in the treadle's hub.",
-    "Slide the treadle's side axle into the right cheek's bearing.",
-    "Put the M4 bolt and a washer through the left cheek into the nut. Tighten until the "
-    "pedal stays wherever you leave it but still moves easily under your foot."],
-    f"the treadle rocks its full {swing}° heel to toe and stays put when you lift your foot.")
-story += step(7, "pot, cable, calibration", [
-    "Push the pot's bushing through the right cheek's thin outer wall, its shaft into the "
-    "treadle's D-socket. Thread the nut on inside the slot.",
-    "Before tightening the nut, turn the pot's body so the pedal's swing sits in the middle "
-    "of the pot's range.",
-    "Wire the pot: ends to 3V3 and GND, wiper to A0. Zip-tie the cable through the slots "
-    "next to the pot and in the rear rail, and fit the Dupont plug on the Nano end.",
-    "Run <font face='Courier'>PLATFORMIO_BUILD_FLAGS=-DPEDAL_CAL pio run</font> and rock the "
-    "pedal stop to stop. Put the two readings into pedalLow and pedalHigh in src/main.cpp "
-    "(swap them if pitch goes the wrong way), then build normally."],
-    "heel down gives the lowest pitch and toe down the highest, with no jumps in between.")
 
 story += [
     Paragraph("Tuning: test print first", H2),
@@ -397,7 +308,7 @@ story += [
            ["key loose or tight on the rod", "the hole is rod + 0.3 mm, in key() in console.scad"],
            ["wrist bar too easy / too hard to press",
             f"wb_gap or wb_t (now {v['wb_gap']:g} mm gap, {v['wb_t']:g} mm leaves)"],
-           ["tabs loose or tight", "mat (measure the sheet), then kerf"],
+           ["tabs loose or tight", "mat (measure the cardboard), then kerf"],
            ["nuts won't go in / fall out", "nut_well and nut_slot in params.scad"],
            ["pedal too stiff / floppy", "the M4 bolt, no reprint needed"],
            ["panels don't fit your laser or printer", "laser_bed, print_bed"]],

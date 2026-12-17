@@ -1,4 +1,4 @@
-// Laser-cut panels, flat. Tabs glue into slots; the deck lifts off.
+// Laser-cut cardboard panels, flat. Tabs glue into slots; the deck lifts off.
 include <console.scad>
 
 function range(t) = t[1] - t[0];
@@ -15,11 +15,12 @@ module base_2d() {
     for (p = base_holes()) translate(p) circle(d = m3_clear);
   }
 }
-function base_holes() = concat(
+function bolt_holes() = concat(
   [for (b = [0, 1], h = bed_holes()) [bank_x[b] + h[0], h[1]]],
   center_holes(),
-  [for (p = wrist_holes()) [bank_x[0] + p[0], wrist_y + p[1]]],
-  // standoff grid for the Nano and DAC boards
+  [for (p = wrist_holes()) [bank_x[0] + p[0], wrist_y + p[1]]]);
+// plus the standoff grid for the Nano and DAC boards
+function base_holes() = concat(bolt_holes(),
   [for (x = [12 : grid : W - 12], y = [rod_y + 20 : grid : rail_y0 - 8]) [x, y]]);
 
 // y front to back, z up; one each side

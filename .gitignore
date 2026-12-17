@@ -10,3 +10,4 @@ native/host
 site/node_modules/
 site/dist/
 enclosure/out/
+__pycache__/

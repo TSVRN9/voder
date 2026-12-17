@@ -4,8 +4,10 @@
 $fn = 48;
 
 // ---- stock and machines
-mat = 3;                 // laser sheet thickness: measure it
-kerf = 0.15;             // laser kerf: panels are grown by kerf/2 before export
+mat = 4;                 // corrugated cardboard thickness: measure it (single-wall is 3-4.5)
+kerf = 0.2;              // laser kerf: panels are grown by kerf/2; cardboard crushes, so err tight
+pb_t = 2 * mat;          // pedal base: two layers glued with their flutes crossed
+m3_len = mat + 10;       // console M3 bolts: board + fender washer + nut in the print; pedal adds pb_t - mat
 laser_bed = [495, 279];
 print_bed = [220, 220];
 rod = 3;                 // key pivot rod: steel (silver steel, drill rod or stainless)
@@ -88,6 +90,7 @@ bank_w = 5 * pitch;
 mid_x = clr + bank_w + clr;
 bank_x = [clr, mid_x + mid_w + clr];
 W = bank_x[1] + bank_w + clr;               // inner width
+rod_len = W + 2 * mat + 1;                  // through both cheeks and a washer glued outside each
 L_max = key_len + max(reach);
 function key_x(i) = bank_x[floor(i / 5)] + (i % 5) * pitch;
 function key_finger(i) = i < 5 ? i : 9 - i;

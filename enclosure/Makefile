@@ -33,11 +33,19 @@ views: $(SRC)
 
 .PHONY: all check views
 
+# every laser panel and its copies, packed onto laser-bed sheets with hairline cuts: out/sheet*.svg
+sheets: $(LASER:%=out/%.svg) sheets.py
+	python3 sheets.py
+.PHONY: sheets
+
 # every printed part, packed onto plates: out/plates.3mf
 plates: $(PRINT:%=out/%.stl) plates.py
 	python3 plates.py
 
-# assembly guide with renders of every step: out/guide.pdf
-guide: $(SRC) guide.py
+# how each mechanism works: out/guide.pdf
+guide: $(SRC) guide.py shots.py
 	uv run --with reportlab python guide.py
-.PHONY: guide plates
+# picture-book assembly, step by step: out/instructions.pdf
+instructions: $(SRC) instructions.py shots.py
+	uv run --with reportlab --with pillow --with numpy python instructions.py
+.PHONY: guide instructions plates
