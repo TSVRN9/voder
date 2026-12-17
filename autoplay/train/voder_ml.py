@@ -418,13 +418,14 @@ def peak_of(gains, voicing, f0):
 def song(*scores):
     model = Operator()
     model.load_state_dict(torch.load(MODEL))
-    parts = []
+    parts, starts = [], []
     for score in scores:
         gains, voicing, f0 = render_controls(read_score(score), model)
         f0 = f0 * 2**OCTAVES
         gains *= 0.85 / peak_of(gains, voicing, f0)
         if parts:  # 2 s of silence between songs
             parts.append((np.zeros((200, 10)), np.ones(200), np.full(200, f0[0])))
+        starts.append(sum(len(p[0]) for p in parts))
         parts.append((gains, voicing, f0))
     gains, voicing, f0 = [np.concatenate(c) for c in zip(*parts)]
     assert gains.max() <= MAX_GAIN, "raise MAX_GAIN here and maxGain in player.h"
@@ -439,6 +440,8 @@ def song(*scores):
         '#include "player.h"\n\nconstexpr autoplay::Frame demoSongs[] = {\n'
         + "\n".join(rows)
         + "\n};\nconstexpr int demoSongsLen = sizeof demoSongs / sizeof demoSongs[0];\n"
+        + f"constexpr int demoSongStarts[] = {{{','.join(map(str, starts))}}};\n"
+        + "constexpr int demoSongCount = sizeof demoSongStarts / sizeof demoSongStarts[0];\n"
     )
     print(f"{len(rows) / 100:.1f} s written to {out}")
 

@@ -26,7 +26,11 @@ inline void setFrame(voder::Voder &v, const Frame &f) {
 // plays a track, rests for 2 s, repeats
 class Looper {
 public:
-  Looper(const Frame *frames, int count) : frames_(frames), count_(count) {}
+  // starts: first frame of each song, ascending (demoSongStarts)
+  Looper(const Frame *frames, int count, const int *starts = nullptr,
+         int numStarts = 0)
+      : frames_(frames), count_(count), starts_(starts),
+        numStarts_(numStarts) {}
 
   void fill(voder::Voder &v, float *s, int n) {
     for (int i = 0; i < n; i++) {
@@ -44,11 +48,24 @@ public:
     }
   }
   void restart() { sample_ = 0; }
+  int frame() const { return sample_ / frameLen; }
+  // jump to the next song's first frame, wrapping to the first song
+  void next() {
+    int to = 0;
+    for (int i = 0; i < numStarts_; i++)
+      if (starts_[i] > frame()) {
+        to = starts_[i];
+        break;
+      }
+    sample_ = to * frameLen;
+  }
   static constexpr int restFrames = 200;
 
 private:
   const Frame *frames_;
   int count_;
+  const int *starts_;
+  int numStarts_;
   int sample_ = 0;
 };
 } // namespace autoplay

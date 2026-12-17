@@ -43,6 +43,19 @@ int main(int argc, char **argv) {
            (double)peak, sizeof demoSongs);
     assert(seconds > 120 && seconds < 240);
     assert(peak > 0.5f && peak < 1.0f); // audible and not clipped
+
+    Frame three[9] = {};
+    int starts[] = {0, 3, 6};
+    Looper skip(three, 9, starts, 3);
+    std::vector<float> x(frameLen * 5);
+    skip.fill(p, x.data(), frameLen + 1); // into frame 1 of the first song
+    skip.next();
+    assert(skip.frame() == 3);
+    skip.next();
+    assert(skip.frame() == 6);
+    skip.fill(p, x.data(), frameLen * 5); // into the rest after the last song
+    skip.next();
+    assert(skip.frame() == 0); // wraps to the top
     return 0;
   }
 
