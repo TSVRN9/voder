@@ -4,13 +4,6 @@
   import { sounds } from "./sounds.js";
   import { BAR } from "./voder.js";
 
-  // from the Bell Labs demonstration
-  const LESSONS = [
-    "She saw me.",
-    "Who saw you?",
-    "Whom did she see?",
-    "Good evening, radio audience.",
-  ];
   const KEYS = [
     ["KeyA", "A"], ["KeyS", "S"], ["KeyD", "D"], ["KeyF", "F"], ["KeyV", "V"],
     ["KeyN", "N"], ["KeyJ", "J"], ["KeyK", "K"], ["KeyL", "L"], ["Semicolon", ";"],
@@ -28,7 +21,7 @@
   ];
 
   let dictionary;
-  let input = $state(LESSONS[0]);
+  let input = $state("She saw me."); // from the Bell Labs demonstration
   let error = $state("");
   // raw: steps are compared by identity and posted to the worklet
   let score = $state.raw({ words: [], timeline: [] });
@@ -193,7 +186,7 @@
     progress = "Done";
   }
 
-  // ---- lessons and typing ----
+  // ---- typing ----
   function submit(e) {
     e.preventDefault();
     const text = input.trim();
@@ -201,7 +194,7 @@
     load(text);
     document.activeElement.blur(); // so the letter keys play
   }
-  // Enter shows the fingering; the sentence wraps instead of breaking lines
+  // Enter reports unknown words; the sentence wraps instead of breaking lines
   function enter(e) {
     if (e.key !== "Enter") return;
     e.preventDefault();
@@ -211,7 +204,7 @@
   import("cmu-pronouncing-dictionary").then(
     (module) => {
       dictionary = module.dictionary;
-      load(input.trim() || LESSONS[0]);
+      load(input);
     },
     () => (error = "The dictionary did not load. Reload the page."),
   );
@@ -249,16 +242,11 @@
       rows="1"
       maxlength="200"
       oninput={() => load(input, true)}
+      onchange={() => load(input)}
       onkeydown={enter}
     ></textarea>
-    <button>Show fingering</button>
   </form>
   <p id="error" role="alert">{error}</p>
-  <ul id="lessons" aria-label="Lessons">
-    {#each LESSONS as text}
-      <li><button type="button" onclick={() => { input = text; load(text); }}>{text}</button></li>
-    {/each}
-  </ul>
 
   <div id="score" class="sheet" role="group" aria-label="Fingering for the sentence">
     {#each score.words as word}

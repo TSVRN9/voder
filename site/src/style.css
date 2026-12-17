@@ -45,26 +45,17 @@ textarea {
 textarea.long { font-size: clamp(1.75rem, 4.5vw, 2.75rem); line-height: 1.15; }
 textarea:focus { outline: none; border-bottom-color: var(--orange); }
 textarea::placeholder { color: color-mix(in srgb, var(--white) 45%, transparent); }
-form button, .transport button {
+.transport button {
   padding: 0.6rem 1.25rem;
   border: 2px solid var(--orange);
   border-radius: 999px;
   background: none;
   font-weight: 500;
 }
-form button, #hear { background: var(--orange); color: var(--bakelite); }
+#hear { background: var(--orange); color: var(--bakelite); }
 #screen[aria-expanded="true"] { background: color-mix(in srgb, var(--orange) 25%, transparent); }
 #error { margin: 0.75rem 0 0; color: #ffc37d; }
 #error:empty { display: none; }
-#lessons { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0.75rem 0 1.5rem; padding: 0; list-style: none; }
-#lessons button {
-  padding: 0.25rem 0;
-  border: 0;
-  background: none;
-  text-decoration: underline;
-  text-decoration-color: var(--brass);
-  text-underline-offset: 0.3em;
-}
 
 .sheet { border-radius: 8px; background: var(--white); color: var(--bakelite); }
 
@@ -74,6 +65,7 @@ form button, #hear { background: var(--orange); color: var(--bakelite); }
   flex-wrap: wrap;
   gap: 1.5rem 2.5rem;
   min-height: 10rem;
+  margin-top: 1.5rem;
   padding: 1.25rem 1.5rem 1.5rem;
 }
 .word { max-width: 100%; break-inside: avoid; }
@@ -198,7 +190,7 @@ footer a { color: inherit; }
 
 @media print {
   body { background: none; color: black; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  header a, form button, #error, #lessons, .transport, #console, footer { display: none !important; }
+  header a, #error, .transport, #console, footer { display: none !important; }
   textarea { border: 0; }
   #score, #sounds { padding: 0; }
   #sounds { break-before: page; }
