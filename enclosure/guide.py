@@ -136,7 +136,7 @@ story = [
             "PLA is too brittle for the key arms and wrist bar leaves, which flex every press. "
             "0.2 mm layers, 3–4 walls, 25–30% infill."],
            ["Glue", "PVA (white glue) or hot glue", "for the tab-and-slot shell, the two pedal "
-            "base layers and the rod washers; masking tape to hold the shell while PVA sets"],
+            "base layers and the rod washers; hot glue for the pot shaft; masking tape to hold the shell while PVA sets"],
            ["Tools", "", "soldering iron, 2.5 mm hex key or screwdriver for the M3s, 7 mm "
             "spanner for the M4 nyloc, pliers or a rotary tool to cut the rod, tweezers for "
             "nuts, multimeter (handy for the wiring)"]],
@@ -146,7 +146,7 @@ story = [
     table([["qty", "part", "note"],
            ["11", "6×6 tactile button", "10 keys + wrist bar; set btn_h to their height"],
            ["1", f"{v['rod']:g} mm steel rod, {v['rod_len']:g} mm", "silver steel, drill rod or stainless; not filament or aluminium"],
-           ["1", "10 kΩ linear (B) pot", "6 mm D-shaft, M7 bushing, with its nut"],
+           ["1", "10 kΩ linear (B) pot", "6 mm knurled shaft, M7 bushing, with its nut"],
            ["1 + 1 + 1", "M4×25 bolt, M4 nyloc nut, washer", "pedal friction hinge"],
            ["8 + 4", f"M3×{v['m3_len']:g} and M3×{v['pb_t'] + 10:g} bolts", "console; pedal"],
            ["12 + 16", "M3 nuts, M3 fender washers", "a wide washer under every bolt head on cardboard"],
@@ -269,7 +269,7 @@ story = [
              "Friction holds it wherever you leave it. The M4 bolt clamps the left cheek "
              "against the treadle's hub. Tighter means stiffer.",
              "Your weight goes into the bolt and the right-hand axle, never the pot. The pot's "
-             "D-shaped shaft just sits in a matching socket in the axle and turns with it.",
+             "knurled shaft is hot-glued into a socket in the axle and turns with it.",
              f"{swing}° is only about a tenth of the pot's range, so the firmware has to "
              "map the two stop readings onto the pitch range, not the pot's full sweep."]),
          split=0.58),
@@ -305,7 +305,7 @@ story += [
     table([["if", "change in params.scad"],
            ["a key doesn't click before it bottoms out", "measure the buttons and set btn_h"],
            ["keys too heavy / too mushy", f"flex_t down / up (now {v['flex_t']:g} mm)"],
-           ["key loose or tight on the rod", "the hole is rod + 0.3 mm, in key() in console.scad"],
+           ["key loose or tight on the rod", "rod_hole"],
            ["wrist bar too easy / too hard to press",
             f"wb_gap or wb_t (now {v['wb_gap']:g} mm gap, {v['wb_t']:g} mm leaves)"],
            ["tabs loose or tight", "mat (measure the cardboard), then kerf"],

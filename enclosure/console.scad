@@ -4,11 +4,11 @@ include <params.scad>
 // Seat for a 6x6 button, origin at the seat centre on the surface it is cut
 // into. The wire channel under it runs along X for `len` either way.
 module button_seat(len) {
-  translate([-btn / 2 - 0.15, -btn / 2 - 0.15, -pocket]) cube([btn + 0.3, btn + 0.3, pocket + 1]);
+  translate([-(btn + 0.3 + fit) / 2, -(btn + 0.3 + fit) / 2, -pocket]) cube([btn + 0.3 + fit, btn + 0.3 + fit, pocket + 1]);
   // a slot each side, so 4-leg and 2-leg (middle of the side) buttons both drop in
   for (sx = [-1, 1])
-    translate([sx * btn_legs[0] / 2 - 0.6, -btn_legs[1] / 2 - 0.8, -pocket - floor_t - 1])
-      cube([1.2, btn_legs[1] + 1.6, floor_t + 1.1]);
+    translate([sx * btn_legs[0] / 2 - (1.4 + fit) / 2, -btn_legs[1] / 2 - 0.8, -pocket - floor_t - 1])
+      cube([1.4 + fit, btn_legs[1] + 1.6, floor_t + 1.1]); // legs have a kink in them
   translate([-len, -4.5, -pocket - floor_t - 30]) cube([2 * len, 9, 30]);
 }
 
@@ -34,7 +34,7 @@ module key(L) {
       // boss on the +X face spaces the keys along the rod
       translate([kw - 0.01, 0, rod_z]) rotate([0, 90, 0]) cylinder(r = kh / 2 + 0.5, h = pitch - 0.3 - kw + 0.01);
     }
-    translate([-1, 0, rod_z]) rotate([0, 90, 0]) cylinder(d = rod + 0.3, h = pitch + 2);
+    translate([-1, 0, rod_z]) rotate([0, 90, 0]) cylinder(d = rod_hole, h = pitch + 2);
   }
 }
 
@@ -55,7 +55,7 @@ function bed_holes() = [for (x = [8, bank_w - 8]) [x, rod_y - 17]];
 module center_block() {
   difference() {
     translate([mid_x, rod_y - 15, 0]) cube([mid_w, 30, rod_z + 6]);
-    translate([mid_x - 1, rod_y, rod_z]) rotate([0, 90, 0]) cylinder(d = rod + 0.2, h = mid_w + 2);
+    translate([mid_x - 1, rod_y, rod_z]) rotate([0, 90, 0]) cylinder(d = rod_hole, h = mid_w + 2);
     for (p = center_holes()) translate([p[0], p[1], 0]) nut_well(rod_z + 6);
   }
 }

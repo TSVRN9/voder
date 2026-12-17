@@ -30,7 +30,7 @@ module cheek_2d() {
              [deck_y, deck_z0 + mat], [0, deck_z0 + mat]]);
     for (t = base_tabs_y) translate([t[0], -mat]) square([range(t), mat]);
     for (y = [lip_y0, rail_y0]) translate([y, side_tab_z[0]]) square([mat, range(side_tab_z)]);
-    translate([rod_y, rod_z]) circle(d = rod);
+    translate([rod_y, rod_z]) circle(d = rod + 0.2);
     // open notches the deck tabs drop into
     for (s = deck_tabs_s) translate([deck_y, deck_z0]) rotate(slope) translate([s[0], 0]) square([range(s), mat + 5]);
   }

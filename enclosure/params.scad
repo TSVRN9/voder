@@ -10,8 +10,10 @@ pb_t = 2 * mat;          // pedal base: two layers glued with their flutes cross
 m3_len = mat + 10;       // console M3 bolts: board + fender washer + nut in the print; pedal adds pb_t - mat
 laser_bed = [495, 279];
 print_bed = [220, 220];
-rod = 3;                 // key pivot rod: steel (silver steel, drill rod or stainless)
-m3_clear = 3.3;          // M3 bolts up through the base into steel nuts
+rod = 3.175;             // key pivot rod, 1/8": steel (silver steel, drill rod or stainless)
+fit = 0.2;               // FDM holes print undersize (worse lying sideways): added to every printed hole and slot
+rod_hole = rod + 0.3 + fit; // the rod must slide through all of them
+m3_clear = 3.2 + fit;         // M3 bolts up through the base into steel nuts
 m3_nut = [5.5, 2.4];     // across flats, thickness
 nut_floor = 4;           // plastic under each nut
 
@@ -78,9 +80,9 @@ hub_r = 9;
 boss_d = 12;             // treadle stub axle on the pot side
 cheek_t = 8;
 cheek_len = 40;
-m4_clear = 4.4;
+m4_clear = 4.3 + fit;
 nyloc = [7.2, 5];        // M4 nyloc: across flats, thickness
-pot_shaft = [6, 4.5, 15];// D-shaft: diameter, flat to round side, length from mounting face
+pot_shaft = [6, 15];     // knurled split shaft: diameter, length from mounting face
 pot_bush = [7, 7];       // threaded bushing: diameter, length
 pot_wall = 3;
 socket_depth = 14;
@@ -171,8 +173,8 @@ assert(rod_stress < 200, str("a hard press bends the key rod (", round(rod_stres
 assert(wb_nub > 0.5, str("wrist nub too short (", wb_nub, "): raise wb_lo"));
 assert(wb_lo - wb_arm > wb_stop + 1, "wrist lower leaf hits the floor plate");
 assert(wb_stress < stress_max, str("wrist leaves overstressed: ", wb_stress));
-assert(pot_shaft[2] - pot_wall - pot_slot >= 5, "pot shaft too short to reach the treadle socket");
-assert(pot_shaft[2] - pot_wall - pot_slot <= socket_depth, "pot shaft bottoms out in the socket: cut it or deepen socket_depth");
+assert(pot_shaft[1] - pot_wall - pot_slot >= 5, "pot shaft too short to reach the treadle socket");
+assert(pot_shaft[1] - pot_wall - pot_slot <= socket_depth, "pot shaft bottoms out in the socket: cut it or deepen socket_depth");
 assert(heel_down + toe_down > 20 && heel_down + toe_down < 30, str("pedal swing ", heel_down + toe_down, " deg"));
 assert(axis_h - hub_r > 3, "treadle hub drags on the pedal base");
 for (p = [[W + 2 * mat, D], [D, cheek_top + mat + skirt], [W + 2 * mat, deck_len]])

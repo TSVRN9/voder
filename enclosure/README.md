@@ -31,8 +31,8 @@ make instructions  # out/instructions.pdf: picture-book assembly, every part, sc
 
 **Hardware**
 - 11 × 6×6 tactile buttons (10 keys + wrist bar). Set `btn_h` to their height.
-- 3 mm steel rod, cut to `rod_len` (231 mm): silver steel, drill rod or stainless. Not filament or aluminium, which would bend. Two M3 washers glued over the rod holes outside the cheeks, since cardboard alone wears oval.
-- 10 kΩ linear (B) pot with a 6 mm D-shaft and an M7 bushing (`pot_shaft`, `pot_bush`)
+- 1/8" (3.175 mm) steel rod, cut to `rod_len` (231 mm): silver steel, drill rod or stainless. Not filament or aluminium, which would bend. Two M3 washers glued over the rod holes outside the cheeks, since cardboard alone wears oval.
+- 10 kΩ linear (B) pot with a 6 mm knurled shaft and an M7 bushing (`pot_shaft`, `pot_bush`)
 - M4×25 bolt, M4 nyloc nut, 1 washer
 - 12 M3 nuts and 16 M3 fender washers (one under every bolt head on cardboard). The bolts go up through the cardboard into nuts held in the prints, so there are no threads in plastic. Console: 8 × M3×14 (`m3_len`). Pedal: 4 × M3×18.
 - panel-mount 3.5 mm jack (6 mm hole)
@@ -57,7 +57,7 @@ Wires run through the channel under each row of button seats and out the ends.
 
 ## Assembly
 
-`make instructions` writes the step-by-step picture book: parts, the hardware at 1:1, then eleven steps from gluing the shell to wiring the pedal, with the button and Nano wiring drawn out. In short: glue the shell (the deck stays loose); seat and wire the buttons in the prints; bolt the prints down; thread the keys onto the rod; mount the perfboard and jack; drop the deck on; then glue the two pedal base layers, bolt on the pedal cheeks, fit the treadle and its M4 friction bolt, and the pot. Before tightening the pot nut, turn the pot's body so the pedal's swing sits mid-range on the pot.
+`make instructions` writes the step-by-step picture book: parts, the hardware at 1:1, then eleven steps from gluing the shell to wiring the pedal, with the button and Nano wiring drawn out. In short: glue the shell (the deck stays loose); seat and wire the buttons in the prints; bolt the prints down; thread the keys onto the rod; mount the perfboard and jack; drop the deck on; then glue the two pedal base layers, bolt on the pedal cheeks, fit the treadle and its M4 friction bolt, then put a small blob of hot glue in the treadle's socket through the pot hole and push the pot in at once. Once it sets, and before tightening the pot nut, turn the pot's body so the pedal's swing sits mid-range on the pot.
 
 ## Tuning
 

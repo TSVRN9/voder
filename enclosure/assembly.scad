@@ -154,7 +154,7 @@ module pedal_unit() {
     translate([pot_x, hinge_at, axis_h]) rotate([0, 90, 0]) {
       cylinder(d = 16, h = 9);                      // body
       translate([0, 0, -pot_wall - pot_slot + 0.5]) cylinder(d = pot_bush[0], h = pot_wall + pot_slot - 0.5); // bushing
-      translate([0, 0, -pot_shaft[2]]) cylinder(d = pot_shaft[0], h = pot_shaft[2]); // shaft
+      translate([0, 0, -pot_shaft[1]]) cylinder(d = pot_shaft[0], h = pot_shaft[1]); // shaft
       for (a = [-30, 0, 30]) rotate(a) translate([-1.5, 8, 4]) cube([3, 8, 0.6]); // lugs
     }
   part(11, BTN, [0, 0, 40]) translate([pot_x - pot_slot + 0.5, hinge_at, axis_h]) rotate([0, 90, 0])

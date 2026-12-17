@@ -161,7 +161,7 @@ def pot(x, y):
     c.rect(x - 8 * MM, y + 5 * MM, 16 * MM, 9 * MM, fill=1)
     c.rect(x - 3.5 * MM, y + 14 * MM, 7 * MM, 7 * MM, fill=1)
     c.rect(x - 3 * MM, y + 21 * MM, 6 * MM, 10 * MM, fill=1)
-    c.line(x - 1.5 * MM, y + 23 * MM, x - 1.5 * MM, y + 31 * MM)
+    c.line(x, y + 25 * MM, x, y + 31 * MM)  # the split in the knurled shaft
 
 
 def jack(x, y):
@@ -902,7 +902,7 @@ def pot_wiring(x, y, w, h):
         ziptie(x + 300 + k * 18, y + 30)
 
 
-step_page(11, "step11", [("spanner", ""), "iron"], [(12, 1), (17, 3)], pot_wiring, 220)
+step_page(11, "step11", [("spanner", ""), "iron", "glue"], [(12, 1), (17, 3)], pot_wiring, 220)
 
 # done: plug in
 picture("hero", M, M + 120, PW - 2 * M, PH - 2 * M - 120)
