@@ -1,0 +1,76 @@
+# Short cut of twilight_shadows.txt: verse lines 1 and 4, chorus opening and ending.
+# When Twilight Shadows Deepen, F. D. Griggs '13. Massachusetts Agricultural
+# College Songs (1917), today's lyrics. The melody is the LOWER voice of the
+# top staff. Notes are as printed; transpose brings them into range.
+transpose -15
+# verse, "not too fast"
+tempo 90
+w'En    Eb4 1
+tw'aI   C5 1
+l'aIt   C5 1
+S'a     G4 1
+doUz    Bb4 1
+d'i:p   Ab4 1
+@n      Eb4 2
+'and    Eb4 0.5
+D@      Eb4 0.5
+st'Vd   F4 1
+i       Ab4 1
+'aU@    Db5 1
+dr'O:z  Ab4 1
+n'aI    C5 2.25
+breath 0.75
+'and    C5 1
+l'Ift   Eb5 1
+'aU@    D5 1
+h'A@ts  Db5 1
+'and    C5 1
+v'OI    Bb4 1
+sIz     F4 2
+'In     F4 0.5
+D@      E4 0.5
+s'0Nz   Eb4 1
+w'i:    C5 1
+l'Vv    C5 1
+s'oU    Bb4 1
+w'El    Ab4 3
+rest 0.25
+breath 0.75
+# chorus, "very slowly"
+tempo 66
+s'Vnz   C5 1
+@v      C5 0.5
+'oUld   C5 0.5
+m'a     C5 1.5
+s@      Bb4 0.5
+tS'u:   Ab4 1
+sIts    Eb4 1.75
+rest 0.25
+dI      Eb4 1
+v'oU    F4 1
+tId     Ab4 1
+d'O:    Db5 1.5
+t3z     Ab4 0.5
+tr'u:   C5 3.25
+breath 0.75
+S'Ud    Eb4 1
+# "slower"
+tempo 56
+'O:ld   Ab4 1.5
+a#      G4 0.5
+kw'eIn  Ab4 1
+t@ns    C5 1
+bi:     Bb4 1.5
+f3      Ab4 0.5
+# fermata
+g'0t    Bb4 1.75
+rest 0.25
+m'a     C5 0.3333
+s@      Db5 0.3333
+tS'u:   Eb5 0.3334
+# "a tempo"
+tempo 66
+sIts    C5 2
+j'O@z   Bb4 1.5
+'and    Ab4 0.5
+m'aIn   Ab4 4

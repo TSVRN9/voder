@@ -9,6 +9,11 @@ make run && aplay out.wav   # hear them on the laptop
 make test
 ```
 
+## Short demo
+
+`make short` writes `out_short.wav` and `songs/songs_short.h`: a faster
+"Daisy Bell", then a cut-down "Twilight Shadows".
+
 ## Female voice
 
 `make female` writes `out_female.wav` and `songs/songs_female.h` (same array
@@ -17,23 +22,20 @@ names as `songs.h`, so include one or the other). The first run trains
 
 ## Wiring them into firmware
 
-`include/player.h` has the interface and `songs/songs.h` the data (in flash).
+`include/player.h` plays tracks on `voder::Voder` and `songs/songs.h` the data (in flash).
 Add `-Iautoplay/include -Iautoplay/songs` to `build_flags`; `dsp.cpp` is
 already built by the root project.
 
 ```cpp
 #include "songs.h" // pulls in player.h
 
-autoplay::Player player(fs);
+voder::Voder emu(fs);
+emu.outputGain = voder::Voder::numBands;
 autoplay::Looper song(demoSongs, demoSongsLen);
 
 song.restart();                       // start from the top
-song.fill(player, block, numSamples); // floats in -1..1, ready for toDuty()
+song.fill(emu, block, numSamples); // floats in -1..1, ready for toDuty()
 ```
-
-To drive it yourself instead: `player.setPitch(hz)`,
-`player.setVoicing(0 hiss .. 1 buzz)`, `player.setGain(band, g)`, then
-`player.nextSample()`.
 
 ## Changing a song
 

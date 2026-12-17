@@ -2,4 +2,5 @@ host/render
 model.pt
 model_female.pt
 host/render_female
+host/render_short
 **/*/__pycache__/

@@ -7,7 +7,6 @@
 #include SONGS_H
 #include "player.h"
 #include "pwm.h"
-#include "voder.h"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -18,8 +17,10 @@ using namespace autoplay;
 int main(int argc, char **argv) {
   const char *mode = argc > 1 ? argv[1] : "";
 
+  voder::Voder p(fs);
+  p.outputGain = numBands;
+
   if (!strcmp(mode, "fixed")) {
-    Player p(fs);
     for (int i = 0; i < numBands; i++)
       p.setGain(i, 0.1f * (i + 1));
     for (int n = 0; n < fs; n++) {
@@ -29,7 +30,6 @@ int main(int argc, char **argv) {
     return 0;
   }
 
-  Player p(fs);
   Looper song(demoSongs, demoSongsLen);
   std::vector<float> out(demoSongsLen * frameLen);
   song.fill(p, out.data(), (int)out.size());
@@ -38,16 +38,6 @@ int main(int argc, char **argv) {
     peak = fmaxf(peak, fabsf(x));
 
   if (!strcmp(mode, "test")) {
-    // Player must sound exactly like the hand-played Voder
-    voder::Voder ref(fs);
-    ref.outputGain = voder::Voder::numBands;
-    Player q(fs);
-    for (int i = 0; i < numBands; i++) {
-      ref.setGain(i, 0.3f);
-      q.setGain(i, 0.3f);
-    }
-    for (int n = 0; n < fs; n++)
-      assert(fabsf(ref.nextSample() - q.nextSample()) < 1e-5f);
     float seconds = demoSongsLen * frameLen / (float)fs;
     printf("ok: %.1f s, peak %.3f, %zu bytes of flash\n", (double)seconds,
            (double)peak, sizeof demoSongs);
