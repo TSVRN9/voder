@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dictionary } from "cmu-pronouncing-dictionary";
 import { sounds } from "./src/sounds.js";
-import { SPELLING, toScore } from "./src/text.js";
+import { EXAMPLE, SPELLING, toScore } from "./src/text.js";
 import { BAR, Voder } from "./src/voder.js";
 
 test("she saw me", () => {
@@ -39,6 +39,11 @@ test("every dictionary sound has a chord and a spelling", () => {
 test("every dictionary word can be turned into a score", () => {
   for (const word of Object.keys(dictionary))
     if (/^[a-z]+$/.test(word)) toScore(word, dictionary);
+});
+
+test("every example word has its sound", () => {
+  for (const [sound, word] of Object.entries(EXAMPLE))
+    assert(toScore(word, dictionary).words[0].steps.some((s) => s.sound === sound), `${sound} ${word}`);
 });
 
 test("unknown words are reported", () => {

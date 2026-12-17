@@ -1,10 +1,11 @@
+/* 1939 World's Fair blue and orange, white fingering sheets */
 :root {
   --blue: #143a7b;
-  --deep: #0d2a5c;
   --orange: #f28a1b;
   --white: #f7f8f5;
   --bakelite: #16130f;
   --brass: #b89b5e;
+  --muted: #6b665c;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -14,32 +15,36 @@ body {
   color: var(--white);
   font: 1.0625rem/1.5 "Jost Variable", sans-serif;
 }
-main, footer { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem; }
-main { padding-top: 1rem; }
-h1 {
-  margin: 0 0 1.5rem;
-  font-size: clamp(2.5rem, 8vw, 5.5rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-}
-h1.long { font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.2; }
-button, input { font: inherit; color: inherit; }
+header, main, footer { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
+button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.5; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 
-form { display: flex; gap: 0.5rem; }
-input {
-  flex: 1;
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1rem 0.5rem; }
+header h1 { margin: 0; font-size: 1rem; font-weight: 600; }
+header a { color: inherit; text-underline-offset: 0.3em; text-decoration-color: var(--brass); }
+
+/* the sentence is the headline, and you type into it */
+form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1rem; }
+textarea {
+  flex: 1 1 30rem;
   min-width: 0;
-  padding: 0.6rem 0.9rem;
+  field-sizing: content;
+  overflow: hidden;
+  resize: none;
+  padding: 0 0 0.1em;
   border: 0;
-  border-radius: 4px;
-  background: var(--white);
-  color: var(--bakelite);
+  border-bottom: 3px solid var(--brass);
+  background: none;
+  font-size: clamp(2.5rem, 8vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
+textarea.long { font-size: clamp(1.75rem, 4.5vw, 2.75rem); line-height: 1.15; }
+textarea:focus { outline: none; border-bottom-color: var(--orange); }
+textarea::placeholder { color: color-mix(in srgb, var(--white) 45%, transparent); }
 form button, .transport button {
   padding: 0.6rem 1.25rem;
   border: 2px solid var(--orange);
@@ -48,9 +53,10 @@ form button, .transport button {
   font-weight: 500;
 }
 form button, #hear { background: var(--orange); color: var(--bakelite); }
-#error { margin: 0.5rem 0 0; color: #ffc37d; }
+#screen[aria-expanded="true"] { background: color-mix(in srgb, var(--orange) 25%, transparent); }
+#error { margin: 0.75rem 0 0; color: #ffc37d; }
 #error:empty { display: none; }
-#lessons { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0.75rem 0 1rem; padding: 0; list-style: none; }
+#lessons { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0.75rem 0 1.5rem; padding: 0; list-style: none; }
 #lessons button {
   padding: 0.25rem 0;
   border: 0;
@@ -60,28 +66,51 @@ form button, #hear { background: var(--orange); color: var(--bakelite); }
   text-underline-offset: 0.3em;
 }
 
-/* the fingering guide: a white sheet, one hand diagram per sound */
+.sheet { border-radius: 8px; background: var(--white); color: var(--bakelite); }
+
+/* the sentence, word by word */
 #score {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem 2rem;
-  min-height: 8rem;
-  padding: 1rem 1.25rem 1.25rem;
-  border-radius: 8px;
-  background: var(--white);
-  color: var(--bakelite);
+  gap: 1.5rem 2.5rem;
+  min-height: 10rem;
+  padding: 1.25rem 1.5rem 1.5rem;
 }
 .word { max-width: 100%; break-inside: avoid; }
-.word h2 { margin: 0 0 0.25rem; border-bottom: 2px solid var(--brass); font-size: 1.5rem; font-weight: 600; }
+.word h2 { margin: 0 0 0.5rem; border-bottom: 2px solid var(--brass); font-size: 1.75rem; font-weight: 600; line-height: 1.3; }
 .cards { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.card { padding: 0.25rem 0.4rem 0.5rem; border-radius: 8px; text-align: center; scroll-margin-bottom: 16rem; }
+.card, .sound {
+  padding: 0.25rem 0.5rem 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: center;
+  scroll-margin-bottom: 16rem;
+}
+.card:hover, .sound:hover { background: #eae8df; }
 .card.now { background: #ffe2bd; box-shadow: 0 0 0 3px var(--orange); }
-.card span { display: block; margin-bottom: 0.25rem; font-size: 1.25rem; font-weight: 500; }
-.hands { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0.6rem; width: 10rem; }
-.hands .hand { display: flex; gap: 2px; }
-.hands .hand i { width: 0.8rem; height: 2.1rem; border: 1.5px solid #9a9a96; border-radius: 99px; }
+.card > b { display: block; margin-bottom: 0.4rem; font-size: 1.4rem; font-weight: 500; }
+.card .hands { font-size: 1.2rem; }
+
+/* the index of sounds, for looking up */
+#sounds { margin-top: 3rem; padding: 1.5rem; scroll-margin-top: 1rem; }
+#sounds h2 { margin: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.3; }
+#sounds h3 { margin: 1.5rem 0 0.5rem; border-bottom: 2px solid var(--brass); font-size: 1.25rem; font-weight: 600; }
+.chart { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.75rem 0.5rem; }
+.sound { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 0.5rem; text-align: left; }
+.sound:has(.then) { grid-column: span 2; }
+.sound b { font-size: 1.5rem; font-weight: 600; }
+.sound small { color: var(--muted); font-size: 1rem; }
+.chords { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.75rem; margin-top: 0.3rem; }
+.then { color: var(--muted); font-size: 1.25rem; }
+.sound .hands { flex-shrink: 0; font-size: 0.9rem; }
+
+/* a hand diagram, sized by its font size */
+.hands { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.25em 0.6em; width: 10em; }
+.hands .hand { display: flex; gap: 0.125em; }
+.hands .hand i { width: 0.8em; height: 2.1em; border: 1.5px solid #9a9a96; border-radius: 99px; }
 .hands i.on { border-color: var(--bakelite); background: var(--c); }
-.hands .wrist { width: 100%; height: 0.6rem; margin-top: 0.8rem; border: 1.5px solid #9a9a96; border-radius: 99px; }
+.hands .wrist { width: 100%; height: 0.6em; margin-top: 0.8em; border: 1.5px solid #9a9a96; border-radius: 99px; }
 .hands .wrist.on { border-color: var(--bakelite); background: var(--bakelite); }
 
 /* both the diagrams and the console follow the lengths of the fingers */
@@ -93,20 +122,22 @@ form button, #hear { background: var(--orange); color: var(--bakelite); }
 .hand:nth-child(2) > :nth-child(4) { translate: 0 0.1em; }
 .hand:nth-child(2) > :nth-child(2) { translate: 0 0.15em; }
 
-.transport { display: flex; align-items: center; gap: 0.75rem; margin: 0.75rem 0 1rem; }
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
 
+/* the on-screen console, for playing without the board */
 #console {
   position: sticky;
   bottom: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem clamp(0.75rem, 5vw, 4rem);
+  margin-top: 1rem;
   padding: clamp(0.5rem, 2.5vw, 1.5rem);
   border-top: 6px solid var(--brass);
   border-radius: 8px 8px 28px 28px;
   background: var(--bakelite);
 }
-.hand { display: flex; flex: 1; gap: clamp(2px, 0.8vw, 0.6rem); }
+#console .hand { display: flex; flex: 1; gap: clamp(2px, 0.8vw, 0.6rem); }
 .key {
   flex: 1;
   min-width: 0;
@@ -149,12 +180,26 @@ form button, #hear { background: var(--orange); color: var(--bakelite); }
 .key.down.target { background: var(--c); }
 .bar.down.target { background: var(--orange); }
 
+/* too small to play on: the chart only */
+@media (max-width: 47.99rem) {
+  #screen, #practice, #progress, #console { display: none; }
+  #score { padding: 1rem; gap: 1.25rem 1.5rem; }
+  .card .hands { font-size: 0.8rem; }
+  .card > b { font-size: 1.2rem; }
+  #sounds { padding: 1rem; }
+  .chart { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+  .sound .hands { font-size: 0.75rem; }
+  .sound:has(.then) { grid-column: 1 / -1; }
+}
+
 footer { display: flex; flex-wrap: wrap; gap: 1.5rem; padding-block: 2rem; font-size: 0.9rem; }
 footer a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .key.down, .bar.down { transform: none; } }
 
 @media print {
   body { background: none; color: black; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  form, #error, #lessons, .transport, #console, footer { display: none !important; }
-  #score { padding: 0; }
+  header a, form button, #error, #lessons, .transport, #console, footer { display: none !important; }
+  textarea { border: 0; }
+  #score, #sounds { padding: 0; }
+  #sounds { break-before: page; }
 }

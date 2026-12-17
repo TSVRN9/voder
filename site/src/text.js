@@ -9,6 +9,15 @@ export const SPELLING = {
   V: "v", W: "w", Y: "y", Z: "z", ZH: "zh",
 };
 
+// a common word with each sound, for the index (AX sounds as AH)
+export const EXAMPLE = {
+  AA: "father", AE: "cat", AH: "cup", AO: "law", AW: "cow", AY: "my", B: "bat",
+  CH: "chin", D: "dog", DH: "this", EH: "bed", ER: "her", EY: "say", F: "fun", G: "go",
+  HH: "hat", IH: "sit", IY: "see", JH: "joy", K: "kite", L: "leg", M: "me", N: "no",
+  NG: "sing", OW: "boat", OY: "toy", P: "pen", R: "red", S: "sun", SH: "she", T: "top",
+  TH: "thin", UH: "book", UW: "food", V: "van", W: "we", Y: "yes", Z: "zoo", ZH: "vision",
+};
+
 const STOPS = new Set(["B", "CH", "D", "G", "JH", "K", "P", "T"]);
 const HISSES = new Set(["DH", "F", "HH", "S", "SH", "TH", "V", "Z", "ZH"]);
 const VOWEL_MS = [110, 220, 170]; // by dictionary stress digit
