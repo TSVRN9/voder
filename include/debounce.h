@@ -1,8 +1,8 @@
-// Modified from
-// https://github.com/kimballa/button-debounce/blob/main/src/debounce.h
-// Copyright 2022 Aaron Kimball
+// (c) Copyright 2022 Aaron Kimball
 
-#pragma once
+#ifndef _BUTTON_DEBOUNCE_H_
+#define _BUTTON_DEBOUNCE_H_
+
 #include <Arduino.h>
 
 /* 25 ms delay for a button press to be registered as "valid." */
@@ -94,7 +94,7 @@ public:
   uint32_t priorStateDuration() const { return _priorStateDuration; };
 
   void setHandler(buttonHandler_t handlerFn) { _handlerFn = handlerFn; };
-  buttonHandler_t getHandler() const { return _handlerFn; };
+  const buttonHandler_t getHandler() const { return _handlerFn; };
 
   unsigned int getPushDebounceInterval() const {
     return _pushDebounceInterval;
@@ -117,3 +117,5 @@ private:
   unsigned int _releaseDebounceInterval;
   buttonHandler_t _handlerFn;
 };
+
+#endif /* _BUTTONS_H_ */

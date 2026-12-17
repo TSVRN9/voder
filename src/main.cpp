@@ -1,15 +1,30 @@
+#include "debounce.h"
 #include "nrf52840.h"
 #include "nrf52840_bitfields.h"
+#include "player.h"
 #include "pwm.h"
+#include "songs_short.h"
 #include "voder.h"
 #include <Arduino.h>
 #include <cmath>
 #include <cstdint>
 
 constexpr int pwmPin = 13;
-constexpr int firstButtonPin = 2; // pins 2-11, one button per band
+constexpr int buttonPins[voder::Voder::numBands] = {2, 3, 4, 5,  6,
+                                                    7, 8, 9, 10, 11};
+constexpr int wristPin = 12;
+constexpr int demoPin = A0;
+constexpr int pitchPin = A1;
 
-static voder::Voder emu = voder::Voder(fs);
+constexpr float minPitch = 75.0f;
+constexpr float pitchRange = 4.0f;
+constexpr int pedalDown = 0;
+constexpr int pedalUp = 1023;
+
+static voder::Voder v = voder::Voder(fs);
+static autoplay::Looper song(demoSongs, demoSongsLen);
+static bool demo = false;
+static Button demoButton;
 
 static uint16_t buffer[numSamples * 2]; // double buffer
 
@@ -41,31 +56,67 @@ void setupPwm() {
 // fill half the buffer
 void fill(uint16_t *b) {
   float tmp[numSamples];
-  emu.fill(tmp, numSamples);
+
+  if (demo) {
+    song.fill(v, tmp, numSamples);
+  } else {
+    v.fill(tmp, numSamples);
+  }
+
   for (int i = 0; i < numSamples; i++) {
     b[i] = toDuty(tmp[i]);
   }
 }
 
+void demoHandler(uint8_t id, uint8_t buttonState) {
+  if (buttonState == BTN_PRESSED) {
+    demo = !demo;
+    if (demo) {
+      song.restart();
+    }
+  }
+}
+
 void setup() {
+  analogReadResolution(12);
+
   pinMode(pwmPin, OUTPUT);
   digitalWrite(pwmPin, LOW);
+
   for (int i = 0; i < voder::Voder::numBands; i++) {
-    pinMode(firstButtonPin + i, INPUT_PULLUP);
+    pinMode(buttonPins[i], INPUT_PULLUP);
   }
 
-  emu.outputGain = voder::Voder::numBands; // TEMPORARY
+  pinMode(wristPin, INPUT_PULLUP);
+  pinMode(demoPin, INPUT_PULLUP);
+  demoButton = Button(demoPin, demoHandler);
+
+  v.outputGain = voder::Voder::numBands;
   fill(&buffer[0]);
   fill(&buffer[numSamples]);
   setupPwm();
 }
 
 void loop() {
-  for (int i = 0; i < voder::Voder::numBands; i++) {
-    bool pressed = digitalRead(firstButtonPin + i) == LOW;
-    emu.setGain(i, pressed ? 1.0f : 0.0f);
+  // poll buttons
+  if (!demo) {
+    for (int i = 0; i < voder::Voder::numBands; i++) {
+      bool pressed = digitalRead(buttonPins[i]) == LOW;
+      v.setGain(i, pressed ? 1.0f : 0.0f);
+    }
+
+    v.setVoicing(digitalRead(wristPin) == LOW ? 1.0f : 0.0f);
+
+    float knob =
+        (float)(analogRead(pitchPin) - pedalDown) / (pedalUp - pedalDown);
+    knob = fmaxf(fminf(knob, 1), 0);
+
+    v.setPitch(minPitch * powf(pitchRange, knob));
   }
 
+  demoButton.update(digitalRead(demoPin));
+
+  // refill buffer
   for (int i = 0; i < 2; i++) {
     if (NRF_PWM0->EVENTS_SEQEND[i]) {
       NRF_PWM0->EVENTS_SEQEND[i] = 0;
