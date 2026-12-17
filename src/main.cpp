@@ -10,19 +10,23 @@
 #include <cstdint>
 
 constexpr int pwmPin = 13;
-constexpr int buttonPins[voder::Voder::numBands] = {2, 3, 4, 5,  6,
-                                                    7, 8, 9, 10, 11};
+// constexpr int buttonPins[voder::Voder::numBands] = {2, 3, 4, 5,  6,
+//                                                     7, 8, 9, 10, 11};
+constexpr int buttonPins[] = {6, 7, 8, 10, 11, 3, 2, 4, 5, 9};
 constexpr int wristPin = 12;
-constexpr int demoPin = A0;
-constexpr int pitchPin = A1;
+constexpr int demoPin = A1;
+constexpr int pitchPin = A0;
 
 constexpr float minPitch = 75.0f;
 constexpr float pitchRange = 4.0f;
-constexpr int pedalDown = 0;
-constexpr int pedalUp = 1023;
+constexpr int pedalDown = 1600;
+constexpr int pedalUp = 1270;
+
+constexpr long stopDemoMillis = 300;
 
 static voder::Voder v = voder::Voder(fs);
-static autoplay::Looper song(demoSongs, demoSongsLen);
+static autoplay::Looper song(demoSongs, demoSongsLen, demoSongStarts,
+                             demoSongCount);
 static bool demo = false;
 static Button demoButton;
 
@@ -69,11 +73,18 @@ void fill(uint16_t *b) {
 }
 
 void demoHandler(uint8_t id, uint8_t buttonState) {
-  if (buttonState == BTN_PRESSED) {
-    demo = !demo;
-    if (demo) {
-      song.restart();
+  if (buttonState != BTN_OPEN)
+    return;
+
+  if (demo) {
+    if (demoButton.priorStateDuration() >= stopDemoMillis) {
+      demo = false;
+    } else {
+      song.next();
     }
+  } else {
+    demo = true;
+    song.restart();
   }
 }
 
